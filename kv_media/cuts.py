@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 MIN_CUT_SECONDS = 0.05     # shorter than this is rounding noise (a quick "um" is ~0.1 s)
 MIN_KEEP_SECONDS = 0.10    # kept slivers shorter than this between two cuts are absorbed
-MAX_CUT_FRACTION = 0.80    # a plan removing more than this is treated as unreliable
+MAX_CUT_FRACTION = 0.80    # automatic cuts removing more than this are treated as unreliable
 
 
 class CutPlanError(ValueError):
@@ -72,7 +72,12 @@ def removed_seconds(cuts: list[Cut]) -> float:
 def check_plan(cuts: list[Cut], duration: float) -> None:
     if duration <= 0:
         raise CutPlanError("The file has no measurable duration.")
-    fraction = removed_seconds(cuts) / duration
+    # Words struck out in the transcript are deliberate, however many: judge only the rest.
+    by_hand = removed_seconds([c for c in cuts if "edit" in c.reason.split("+")])
+    rest = duration - by_hand
+    if rest < MIN_KEEP_SECONDS:
+        raise CutPlanError("Your transcript edits would remove the whole file.")
+    fraction = (removed_seconds(cuts) - by_hand) / rest
     if fraction > MAX_CUT_FRACTION:
         raise CutPlanError(
             f"This would remove {fraction:.0%} of the file, which looks wrong. "

@@ -95,6 +95,14 @@ def test_check_plan_rejects_removing_almost_everything():
     cuts.check_plan([Cut(0, 5)], 10)
 
 
+def test_heavy_transcript_edits_are_allowed_but_not_everything():
+    cuts.check_plan([Cut(0, 8, "edit"), Cut(8.5, 9.3, "edit+pause")], 10)
+    with pytest.raises(cuts.CutPlanError):                      # pauses still remove too much of the rest
+        cuts.check_plan([Cut(0, 5, "edit"), Cut(5.2, 9.9)], 10)
+    with pytest.raises(cuts.CutPlanError, match="whole file"):
+        cuts.check_plan([Cut(0, 10, "edit")], 10)
+
+
 # ---- render ----------------------------------------------------------------
 
 def _info(fps="30/1", offset=0.0, duration=10.0):

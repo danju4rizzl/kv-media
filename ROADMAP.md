@@ -193,3 +193,5 @@ standard Whisper tends to drop them. Local Whisper stays a later option (item 9)
   (`--no-ai-review` / `KVM_AI_REVIEW=off` to opt out). Text calls fall back to other models when one is busy.
   Cut by striking words in the transcript (`edits.py`, `--edits`, wizard asks); wizard default
   selects every removal option. 187 tests.
+- 2026-12-13 — v0.4.0: `kvm-lesson-edit` plugin skill (cut by meaning, `spec/lesson-edit-skill.md`);
+  transcript strikes may remove more than 80% of a recording.

@@ -1,7 +1,7 @@
 {
   "name": "kvm",
-  "version": "0.3.0",
-  "description": "Remove pauses, filler words (um, ah) and repeated phrases from audio and video recordings, with guided FFmpeg and kvm setup.",
+  "version": "0.4.0",
+  "description": "Remove pauses, filler words (um, ah), repeated phrases and off-topic talk from audio and video recordings, with guided FFmpeg and kvm setup.",
   "author": {
     "name": "danju4rizzl"
   },

@@ -1,5 +1,10 @@
 # Agent Log
 
+## [2026-12-13] Lesson edit skill and heavy transcript edits
+
+- **Problem:** Pauses and fillers left lessons long: tangents and detours stayed. Cutting them by striking the transcript hit the 80% safeguard.
+- **Solution:** Added the `kvm-lesson-edit` plugin skill with `scripts/keep.py`; the safeguard now judges only the automatic cuts. Version 0.4.0.
+
 ## [2026-12-13] Project constitution
 
 - **Problem:** The project's principles were spread over `AGENTS.md` and `ROADMAP.md`, with no spec process.

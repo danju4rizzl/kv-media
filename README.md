@@ -47,6 +47,13 @@ a `.env` in the current folder, or a `.env` in this project folder. Transcripts 
 so re-running, changing options, renaming or moving the file never pays for Gemini twice. On WSL
 the Windows kvm cache is shared too, so a file opened from both sides is transcribed once.
 
+## Make a long lesson concise
+
+Pauses and fillers are only part of it. The `kvm-lesson-edit` skill (in the plugin below) has Claude
+read the transcript, keep what teaches, cut tangents, history and detours, then render with kvm and
+check the result. In Claude Code, say for example *"make talk.mkv concise"*. It needs a Gemini key for
+the transcript. Read through what it kept and listen to the result before you publish.
+
 ## Use it from Claude Code (plugin)
 
 Let Claude run kvm for you: it checks for FFmpeg and kvm, walks you through installing them,
