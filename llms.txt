@@ -27,5 +27,6 @@ Do these steps in order and skip any step that is already done. Tell the user wh
 
 - [Agent skill (full workflow)](https://raw.githubusercontent.com/danju4rizzl/kv-media/main/plugin/skills/clean-recording/SKILL.md): setup checks, flag choice, preview, tuning and export.
 - [Lesson edit skill](https://raw.githubusercontent.com/danju4rizzl/kv-media/main/plugin/skills/kvm-lesson-edit/SKILL.md): make a lesson concise by meaning.
+- [Using kvm with Claude](https://raw.githubusercontent.com/danju4rizzl/kv-media/main/docs/using-with-claude.md): install, both skills, what to say.
 - [README](https://raw.githubusercontent.com/danju4rizzl/kv-media/main/README.md): install, every flag and output quality details.
 - [AGENTS.md](https://raw.githubusercontent.com/danju4rizzl/kv-media/main/AGENTS.md): rules for agents changing kv-media's own code (not needed just to use kvm).

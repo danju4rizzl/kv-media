@@ -1,5 +1,10 @@
 # Agent Log
 
+## [2026-12-13] Claude usage guide
+
+- **Problem:** Using kvm through Claude, and the two skills, was described only in passing.
+- **Solution:** Added `docs/using-with-claude.md`, linked from `README.md` and `llms.txt`.
+
 ## [2026-12-13] Lesson edit skill and heavy transcript edits
 
 - **Problem:** Pauses and fillers left lessons long: tangents and detours stayed. Cutting them by striking the transcript hit the 80% safeguard.

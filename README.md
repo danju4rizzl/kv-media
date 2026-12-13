@@ -2,7 +2,7 @@
 
 > **AI agents:** to set up kvm for your user, read and follow
 > [llms.txt](https://raw.githubusercontent.com/danju4rizzl/kv-media/main/llms.txt). It installs FFmpeg, kvm
-> and the `clean-recording` skill only where they are missing, and works for Claude Code and other agents.
+> and the skills only where they are missing, and works for Claude Code and other agents.
 
 Remove the unimportant parts of a recording: pauses, filler words (um, ah, ...) and repeated
 words, phrases and restarted sentences.
@@ -65,7 +65,11 @@ previews the cuts and exports when you agree.
 
 (On older Claude Code: `/plugin marketplace add danju4rizzl/kv-media`, then `/plugin install kvm@kv-media`.)
 
-Then just ask, e.g. *"remove the pauses and ums from talk.mp4"*, or run `/kvm:clean-recording talk.mp4`.
+The plugin has two skills: `clean-recording` (pauses, ums, repeats) and `kvm-lesson-edit` (cut by
+meaning). Then just ask, e.g. *"remove the pauses and ums from talk.mp4"*, or run
+`/kvm:clean-recording talk.mp4` or `/kvm:kvm-lesson-edit lesson.mkv`.
+
+Full guide: [Using kvm with Claude](docs/using-with-claude.md).
 Filler and repeat removal need a Gemini API key; Claude will tell you where to put it. Don't paste it into the chat.
 
 ## Interactive mode
