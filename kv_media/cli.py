@@ -147,6 +147,9 @@ def _auto_title(plan: pipeline.Plan) -> None:
 
 
 def _direct(job: pipeline.Job, dry_run: bool) -> None:
+    if not dry_run:
+        pipeline.validate_source(job.source)
+        pipeline.check_output(job)
     plan = pipeline.make_plan(job)
     if job.ai_review and plan.ai_note:
         ui.warn(plan.ai_note)

@@ -1,5 +1,10 @@
 # Agent Log
 
+## [2026-12-13] Output folder check before work starts
+
+- **Problem:** Run from a folder under Videos, the export failed at step 6 with a misleading `[WinError 2]`: Windows Controlled Folder Access blocked `python.exe` from creating `kvm_output/`. All answers were lost.
+- **Solution:** Added `outdir.py`: tests that Python and FFmpeg can write to the output folder before transcribing, and names the programs to allow. The wizard offers try again / another folder / quit. `--dry-run` still writes nothing.
+
 ## [2026-11-18 21:15] Pack directory CLI flag, config toggle and plugin update
 
 - **Problem:** Users needed the ability to choose whether pack exports are isolated in dedicated subfolders or written flat to the root output folder, and the plugin needed support for this option.

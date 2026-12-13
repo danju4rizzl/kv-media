@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Callable
 
 from kv_media import cuts as cutlist
-from kv_media import (disfluency, edits, ffmpeg, keys, pauses, paths, refine, render, report, review, titles,
-                      transcribe, transcript_md)
+from kv_media import (disfluency, edits, ffmpeg, keys, outdir, pauses, paths, refine, render, report, review,
+                      titles, transcribe, transcript_md)
 
 
 LONG_PAUSE_MODES = ("cut", "shorten", "keep")
@@ -145,6 +145,11 @@ def validate_source(source: Path) -> None:
                        f"Supported: {', '.join(sorted(paths.MEDIA_EXTS))}")
 
 
+def check_output(job: Job) -> None:
+    """Fail early (outdir.OutputFolderError) when the export could not be saved."""
+    outdir.check(paths.output_path(job.source, job.audio_only, job.fmt, job.output).parent)
+
+
 def get_words(job: Job, info: ffmpeg.MediaInfo, ask_key: Callable[[], str | None] | None) -> list[transcribe.Word]:
     cached = transcribe.load_cached(info)
     if cached is not None:
@@ -266,14 +271,15 @@ def write_transcript(job: Job, ask_key: Callable[[], str | None] | None = None) 
     info = ffmpeg.probe(job.source)
     if not info.has_audio:
         raise JobError(f"{job.source.name} has no audio track.")
-    words = get_words(job, info, ask_key)
-    if not words:
-        raise JobError("The transcript is empty.")
     if job.output and job.output.lower().endswith(".md"):
         target = paths.clean_path(job.output)
     else:
         export = paths.output_path(job.source, job.audio_only, job.fmt, job.output)
         target = export.with_name(f"{job.source.stem}_transcript.md")
+    outdir.check(target.parent)
+    words = get_words(job, info, ask_key)
+    if not words:
+        raise JobError("The transcript is empty.")
     return transcript_md.write(words, job.source, info.duration, target)
 
 
@@ -327,7 +333,7 @@ def apply_title(plan: Plan, title: str, pack: titles.TitlePack | None = None) ->
 
 
 def execute(plan: Plan, on_progress: Callable[[float], None] | None = None) -> None:
-    plan.output.parent.mkdir(parents=True, exist_ok=True)
+    outdir.create(plan.output.parent)
     metadata: dict[str, str] = {}
     if plan.title:
         metadata["title"] = plan.title

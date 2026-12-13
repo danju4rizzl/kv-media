@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from kv_media import disfluency, keys, paths, pauses, pipeline, report, titles, ui
+from kv_media import disfluency, keys, outdir, paths, pauses, pipeline, report, titles, ui
 from kv_media.pauses import PauseSettings
 
 AUDIO_FORMATS = [
@@ -63,6 +63,24 @@ def ask_source(initial: Path | None) -> Path:
             return candidate
         except pipeline.JobError as exc:
             ui.warn(str(exc))
+
+
+def ask_output(job: pipeline.Job) -> bool:
+    """Make sure the result can be saved before any other work. Silent when all is well.
+    Returns False if the user quit."""
+    while True:
+        try:
+            pipeline.check_output(job)
+            return True
+        except outdir.OutputFolderError as exc:
+            ui.warn(str(exc))
+        choice = ui.choose("Choose", [("r", "Try again (after allowing the programs)"),
+                                      ("o", "Save to another folder"), ("q", "Quit")], "r")
+        if choice == "q":
+            return False
+        if choice == "o":
+            folder = ui.ask("Folder", str(Path.home() / paths.OUTPUT_DIR))
+            job.output = str(paths.clean_path(folder)) + "/"      # the slash marks it as a folder
 
 
 def ask_task(source: Path) -> tuple[bool, str | None]:
@@ -329,6 +347,8 @@ def run(initial: Path | None = None, base: pipeline.Job | None = None) -> pipeli
         long_keep=base.long_keep if base else 2.0,
         ai_min_confidence=base.ai_min_confidence if base else 0.8,
     )
+    if not ask_output(job):
+        return None
     ask_edits(job)
     ask_removals(job)
 

@@ -130,6 +130,14 @@ and a word that looks like nonsense may be Gemini mishearing you: approve with c
 **Long silences (10 s+)** are often screen demos where you show something without talking.
 They are listed in the preview; choose to cut them, shorten each to a few seconds, or keep them.
 
+### "Cannot write to the output folder" (Windows)
+
+kvm creates `kvm_output/` in whatever folder you run it from. Windows **Controlled folder access**
+blocks unknown programs from writing to Videos, Documents, Pictures, Desktop and Music, so kvm tests
+the folder before it starts. If it is blocked, kvm lists the exact programs (Python and FFmpeg) to add
+under Windows Security > Virus & threat protection > Ransomware protection > Allow an app through
+Controlled folder access. Then choose *Try again*, or save to another folder (`-o FOLDER`).
+
 ## Direct mode (no questions)
 
 ```bash
