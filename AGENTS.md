@@ -4,7 +4,9 @@ Rules for any AI agent (or human) working on this project.
 Just want to install and use kvm for a user? Follow [llms.txt](llms.txt) instead.
 
 ## Process
-- **Read `ROADMAP.md` first.** Build only the item marked `Next`, one feature at a time.
+- **Read [`spec/constitution.md`](spec/constitution.md) first.** It overrides everything else here.
+- New features and behaviour changes start as a spec in `spec/`.
+- Then read `ROADMAP.md`. Build only the item marked `Next`, one feature at a time.
 - When a feature ships: mark it `Done` in `ROADMAP.md`, add a changelog line, promote the next item.
 - Lessons and measurements from the old tool live in
   `../kavara-helper-scripts/kavara-audio-enhancer/AGENTS.md`. Respect them unless re-measured.
