@@ -1,10 +1,8 @@
-"""Gemini text requests (titles, AI review) that survive a busy model.
+"""Gemini text requests (titles, AI review).
 
-The newest Flash models are often "experiencing high demand" (503) or rate limited (429).
-Waiting minutes on one model is the wrong fix: other text models do these small jobs just as
-well. So a busy model is skipped at once and the next model in the chain is tried; only when
-every model is busy does kvm wait once and go round again. A model that does not exist for this
-key (404) or returns unusable JSON is skipped the same way.
+Both use DEFAULT_MODEL. When it is busy (503) or rate limited (429), kvm waits once and tries again.
+If GEMINI_TITLE_MODEL / GEMINI_REVIEW_MODEL names another model and that one is busy, missing or
+replies badly, kvm moves straight on to DEFAULT_MODEL.
 
 Transcription does NOT use this: it needs the one model that returns word timestamps.
 """
@@ -17,6 +15,8 @@ from typing import Callable, TypeVar
 from kv_media import ui
 
 T = TypeVar("T")
+
+DEFAULT_MODEL = "gemini-3.1-flash-lite"    # the one text model kvm uses; change it here
 
 BUSY_CODES = (429, 500, 503, 504)          # try again / try another model
 SKIP_CODES = (400, 403, 404)               # this model is not usable with this key: try another
@@ -76,7 +76,7 @@ def generate_json(client, models: list[str], prompt: str, temperature: float, la
         if not any_busy or round_no == len(ROUND_DELAYS):
             break
         delay = ROUND_DELAYS[round_no]
-        ui.warn(f"{label}: every model is busy, trying again in {delay}s")
+        ui.warn(f"{label}: Gemini is busy, trying again in {delay}s")
         time.sleep(delay)
     raise AllModelsFailed("every model failed - " + "; ".join(problems) +
                           ". Google's servers are busy; try again in a few minutes.")

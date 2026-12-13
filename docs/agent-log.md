@@ -1,5 +1,15 @@
 # Agent Log
 
+## [2026-12-13] Project constitution
+
+- **Problem:** The project's principles were spread over `AGENTS.md` and `ROADMAP.md`, with no spec process.
+- **Solution:** Added `spec/constitution.md` (v1.0.0) and pointed `AGENTS.md` to it.
+
+## [2026-12-13] One Gemini text model
+
+- **Problem:** Titles and the AI review asked a retired Gemini model first, so every run showed a 400 error before falling back.
+- **Solution:** Both now use `gemini-3.1-flash-lite` (`gemini_text.DEFAULT_MODEL`); the old model and the fallback list are gone.
+
 ## [2026-12-13] Output folder check before work starts
 
 - **Problem:** Run from a folder under Videos, the export failed at step 6 with a misleading `[WinError 2]`: Windows Controlled Folder Access blocked `python.exe` from creating `kvm_output/`. All answers were lost.

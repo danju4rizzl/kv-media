@@ -27,8 +27,6 @@ from kv_media import gemini_text, transcribe, transcript_md
 from kv_media.cuts import Cut
 from kv_media.transcribe import Word
 
-DEFAULT_MODEL = "gemini-2.5-flash-lite"      # cheapest, long-available text model; GEMINI_REVIEW_MODEL
-FALLBACK_MODELS = ("gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash")
 PROMPT_VERSION = 1                            # bump when the prompt changes (invalidates the cache)
 CHUNK_CHARS = 60_000
 MAX_QUOTE_WORDS = 25
@@ -70,7 +68,7 @@ class Match:
 
 
 def model_name() -> str:
-    return (os.environ.get("GEMINI_REVIEW_MODEL") or DEFAULT_MODEL).strip().removeprefix("models/")
+    return (os.environ.get("GEMINI_REVIEW_MODEL") or gemini_text.DEFAULT_MODEL).strip().removeprefix("models/")
 
 
 # ---- prompt ----------------------------------------------------------------------
@@ -267,7 +265,7 @@ def suggest(words: list[Word], duration: float, api_key: str | None) -> tuple[li
     from google import genai
 
     client = genai.Client(api_key=api_key)
-    models = gemini_text.chain(model_name(), FALLBACK_MODELS)
+    models = gemini_text.chain(model_name(), (gemini_text.DEFAULT_MODEL,))
     suggestions: list[Suggestion] = []
     for chunk in _chunks(markdown):
         try:

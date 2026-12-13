@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from kv_media import pipeline, report, review, transcribe
+from kv_media import gemini_text, pipeline, report, review, transcribe
 from kv_media.cli import main
 from kv_media.transcribe import Word
 
@@ -126,7 +126,7 @@ def test_suggest_calls_once_then_uses_cache(monkeypatch):
     calls = fake_gemini(monkeypatch)
     first, cached1 = review.suggest(WORDS, 10, "k")
     second, cached2 = review.suggest(WORDS, 10, None)              # no key needed when cached
-    assert calls == [review.DEFAULT_MODEL] and (cached1, cached2) == (False, True)
+    assert calls == [gemini_text.DEFAULT_MODEL] and (cached1, cached2) == (False, True)
     assert first == second and len(first) == 2
 
 

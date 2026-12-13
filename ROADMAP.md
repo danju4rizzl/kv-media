@@ -120,7 +120,7 @@ standard Whisper tends to drop them. Local Whisper stays a later option (item 9)
   keep single cuts (`k`/`u`), long silences 10 s+ cut / shorten / keep (`--long-pauses`).
 - Markdown transcript (`transcript_md.py`, `--transcript`, written with every export that has words):
   numbered timestamped lines = stable ids for a later AI review ("line 12, remove '...'").
-- AI review (`review.py`, wizard option 4 / `--ai-review`): `gemini-2.5-flash-lite` reads the Markdown
+- AI review (`review.py`, wizard option 4 / `--ai-review`): `gemini-3.1-flash-lite` reads the Markdown
   and quotes words to cut (nonsense / false-start / repeat / filler) with confidence; kvm matches the
   quote in that line (with "before" words to tell repeats apart), aligns the cut, and the user approves
   (wizard) or `--ai-min-confidence` decides (direct). Cached per transcript + model + prompt version.
@@ -133,10 +133,8 @@ standard Whisper tends to drop them. Local Whisper stays a later option (item 9)
 ### 2c. AI title + SEO pack — `Done` (branch `feat/word-cut-tuning`) — needs a real Gemini check
 - Wizard step 5 / `--ai-title`: 5 titles with different hooks (keyword in first 40 chars, 40-60 chars,
   honest), SEO pack (keyword, description, tags, hashtags) -> `<title>_seo.txt`; title is the file
-  name (slug) and embedded metadata; all files in a pack are grouped into `kvm_output/<title>/` by default (configurable via `--pack-dir` / `--no-pack-dir` or `KVM_PACK_DIR=off`). Text model `gemini-2.5-flash-lite` (`GEMINI_TITLE_MODEL`; cheapest and rarely busy). When a
-  model is busy (503/429), missing or replies badly, `gemini_text.py` moves straight on to
-  3.1-flash-lite, 2.5-flash, 3.5-flash-lite, 3.5-flash; if all are busy it waits 10 s and tries
-  one more round. The AI review uses the same chain. Review quotes may miss up to 2 words.
+  name (slug) and embedded metadata; all files in a pack are grouped into `kvm_output/<title>/` by default (configurable via `--pack-dir` / `--no-pack-dir` or `KVM_PACK_DIR=off`). Text model `gemini-3.1-flash-lite` (`GEMINI_TITLE_MODEL` overrides). When it is
+  busy (503/429), `gemini_text.py` waits 10 s and tries once more. The AI review uses the same model. Review quotes may miss up to 2 words.
 - Idea: Claude as title engine via `claude -p` (uses a Claude subscription, no API key).
 
 ### 3. Batch mode — files, folders, globs — `Planned`

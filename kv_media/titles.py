@@ -23,10 +23,6 @@ from pathlib import Path
 
 from kv_media import gemini_text, transcribe
 
-# Cheapest, long-available model first: the newest models are the ones that are "busy" (503).
-DEFAULT_MODEL = "gemini-2.5-flash-lite"
-# Tried in order when the model above is busy (503), rate limited, missing or replies badly.
-FALLBACK_MODELS = ("gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash")
 MAX_TRANSCRIPT_CHARS = 40_000
 TITLE_MAX = 70            # hard cap after cleaning; the prompt asks for <= 60
 FILENAME_MAX = 80
@@ -55,7 +51,7 @@ class TitlePack:
 
 
 def model_name() -> str:
-    return (os.environ.get("GEMINI_TITLE_MODEL") or DEFAULT_MODEL).strip().removeprefix("models/")
+    return (os.environ.get("GEMINI_TITLE_MODEL") or gemini_text.DEFAULT_MODEL).strip().removeprefix("models/")
 
 
 # ---- prompt ------------------------------------------------------------------------
@@ -194,7 +190,7 @@ def generate(words: list[transcribe.Word], duration: float, is_video: bool, api_
     prompt = build_prompt(text, duration, is_video, avoid)
     try:
         pack, model = gemini_text.generate_json(
-            client, gemini_text.chain(model_name(), FALLBACK_MODELS), prompt, 0.9, "title", parse_pack)
+            client, gemini_text.chain(model_name(), (gemini_text.DEFAULT_MODEL,)), prompt, 0.9, "title", parse_pack)
     except Exception as exc:  # API / network errors: show the message, never the key
         raise TitleError(f"Gemini title request failed: {exc}") from exc
     pack.model = model

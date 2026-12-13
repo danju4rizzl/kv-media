@@ -10,6 +10,7 @@ def isolate(tmp_path_factory, monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_MODEL", raising=False)
     monkeypatch.delenv("GEMINI_TITLE_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_REVIEW_MODEL", raising=False)
     monkeypatch.setattr(transcribe, "CACHE_DIR", home / "cache")
     monkeypatch.setattr(transcribe, "shared_cache_dirs", lambda: [])
     monkeypatch.delenv("KVM_CACHE_DIR", raising=False)

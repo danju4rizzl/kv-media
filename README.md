@@ -85,8 +85,8 @@ kvm "talk.mp4"      # start the wizard with this file
 5. **Title (optional, Gemini)**: 5 SEO-friendly title ideas from the transcript, each with a different
    hook (curiosity, how-to, list, benefit, bold claim). Pick, edit, regenerate or write your own.
    The title becomes the file name and is embedded in the file; a `_seo.txt` gets the description,
-   tags and hashtags. Pause-only runs transcribe once for this (cached). If Google's newest model is
-   busy (error 503), kvm moves straight on to another Gemini text model.
+   tags and hashtags. Pause-only runs transcribe once for this (cached). If `gemini-3.1-flash-lite`
+   is busy (error 503), kvm waits 10 seconds and tries once more.
 6. **Export**: `kvm_output/<name>_kvm.<ext>` plus `<name>_kvm_cuts.txt`, and `<name>_kvm_transcript.md`
    whenever there is a transcript. When a title/SEO pack is chosen, all output files (export, cuts report,
    transcript, SEO pack) are kept together in their own folder: `kvm_output/<title>/`.
@@ -117,7 +117,7 @@ is moved to the quietest moment within 150 ms, the real gap between words. That 
 **AI review (option 4 / `--ai-review`, automatic with fillers or repeats).** The filler list only
 knows fixed words (um, uh, er ...), so whenever you remove fillers or repeats kvm also runs the AI
 review on the same transcript. Turn that off with `--no-ai-review` or `KVM_AI_REVIEW=off` (in `.env`
-or the environment; also applies to the wizard). A cheap text model (`gemini-2.5-flash-lite`, change with
+or the environment; also applies to the wizard). A cheap text model (`gemini-3.1-flash-lite`, change with
 `GEMINI_REVIEW_MODEL`) reads the Markdown transcript and quotes words to cut, by line, with a reason
 (`nonsense`, `false-start`, `repeat`, `filler`) and a confidence. kvm finds the quoted words in that
 line, uses their real times and aligns the cuts to the audio. In the wizard you see every suggestion
