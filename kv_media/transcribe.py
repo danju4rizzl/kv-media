@@ -85,13 +85,15 @@ def content_key(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _cache_digest(info: ffmpeg.MediaInfo) -> str:
-    return hashlib.sha1(f"{content_key(info.path)}|{model_name()}".encode("utf-8")).hexdigest()[:16]
+def _cache_digest(info: ffmpeg.MediaInfo, engine: str | None = None) -> str:
+    """engine is the engine id ("gemini" model name, or "whisper:<model>"); default is Gemini."""
+    ident = engine or model_name()
+    return hashlib.sha1(f"{content_key(info.path)}|{ident}".encode("utf-8")).hexdigest()[:16]
 
 
-def _cache_name(info: ffmpeg.MediaInfo) -> str:
+def _cache_name(info: ffmpeg.MediaInfo, engine: str | None = None) -> str:
     """The name is only for humans; lookups use the content digest after the last '-c'."""
-    return f"{info.path.stem[:40]}-c{_cache_digest(info)}.json"
+    return f"{info.path.stem[:40]}-c{_cache_digest(info, engine)}.json"
 
 
 def _legacy_cache_path(info: ffmpeg.MediaInfo) -> Path:
@@ -110,23 +112,25 @@ def _read(path: Path) -> list[Word] | None:
         return None
 
 
-def load_cached(info: ffmpeg.MediaInfo) -> list[Word] | None:
-    digest = _cache_digest(info)
+def load_cached(info: ffmpeg.MediaInfo, engine: str | None = None) -> list[Word] | None:
+    digest = _cache_digest(info, engine)
     for folder in _all_cache_dirs():
         for path in sorted(folder.glob(f"*-c{digest}.json")):
             words = _read(path)
             if words is not None:
                 return words
+    if engine is not None:                # the pre-v0.3 layout only ever held Gemini transcripts
+        return None
     words = _read(_legacy_cache_path(info))
     if words is not None:
         save_cached(info, words)          # migrate, so Windows/WSL can share it from now on
     return words
 
 
-def save_cached(info: ffmpeg.MediaInfo, words: list[Word]) -> None:
-    payload = json.dumps({"source": str(info.path), "model": model_name(),
+def save_cached(info: ffmpeg.MediaInfo, words: list[Word], engine: str | None = None) -> None:
+    payload = json.dumps({"source": str(info.path), "model": engine or model_name(),
                           "words": [asdict(w) for w in words]})
-    name = _cache_name(info)
+    name = _cache_name(info, engine)
     for i, folder in enumerate(_all_cache_dirs()):
         try:
             folder.mkdir(parents=True, exist_ok=True)
@@ -251,7 +255,8 @@ def transcribe(info: ffmpeg.MediaInfo, api_key: str, workers: int = MAX_WORKERS)
                     results[i] = []
 
     if len(failures) == len(spans):
-        raise TranscribeError(f"Transcription failed for every part. First error: {failures[0][1]}")
+        raise TranscribeError(f"Transcription failed for every part. First error: {failures[0][1]}\n"
+                              "To transcribe on this PC instead, run again with --engine whisper.")
     words = [w for i in range(len(spans)) for w in results[i]]
     if failures:
         for i, exc in sorted(failures, key=lambda f: f[0]):

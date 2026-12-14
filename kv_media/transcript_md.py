@@ -62,14 +62,14 @@ def _clock(seconds: float) -> str:
     return report.fmt_time(seconds)[:-2]          # 00:51.3 (one decimal is enough to find it)
 
 
-def build(words: list[Word], source: Path, duration: float) -> str:
+def build(words: list[Word], source: Path, duration: float, engine: str | None = None) -> str:
     lines = split_lines(words)
     out = [
         f"# Transcript: {source.stem}",
         "",
         f"- Source: `{source.name}`",
         f"- Length: {report.fmt_length(duration)}, {len(words)} words, {len(lines)} lines",
-        f"- Transcribed by: {transcribe.model_name()} (verbatim: fillers, repeats and false starts kept)",
+        f"- Transcribed by: {engine or transcribe.model_name()} (verbatim: fillers, repeats and false starts kept)",
         "- Format: `[line] (start time) words`. Times refer to the ORIGINAL recording.",
         f"- `[pause N.Ns]` = silence of {PAUSE_MARK_SECONDS:g}s or more between words.",
         "",
@@ -102,10 +102,10 @@ def is_edited(target: Path) -> bool:
         return False
 
 
-def write(words: list[Word], source: Path, duration: float, target: Path) -> Path:
+def write(words: list[Word], source: Path, duration: float, target: Path, engine: str | None = None) -> Path:
     """Write the transcript, unless ``target`` already has your strikes (then it is left alone)."""
     if is_edited(target):
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(build(words, source, duration), encoding="utf-8")
+    target.write_text(build(words, source, duration, engine), encoding="utf-8")
     return target

@@ -25,10 +25,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("file", nargs="?", help="audio or video file (paste or drag the path)")
     p.add_argument("--pauses", action="store_true", help="remove pauses / dead air (runs without questions)")
-    p.add_argument("--fillers", action="store_true", help="remove filler words: um, ah, ... (Gemini)")
+    p.add_argument("--fillers", action="store_true", help="remove filler words: um, ah, ... (Gemini or --engine whisper)")
     p.add_argument("--repeats", action="store_true",
                    help="remove repeated words/phrases and restarted sentences (Gemini)")
     p.add_argument("--all", action="store_true", help="same as --pauses --fillers --repeats")
+    p.add_argument("--engine", choices=["gemini", "whisper"], default="gemini",
+                   help="transcription engine: gemini (default, cloud, free quota) or whisper "
+                        "(on this PC, no quota; pip install \"kv-media[whisper]\")")
     p.add_argument("--ai-review", action="store_true",
                    help="AI reads the transcript and cuts words that make no sense, stumbles and false "
                         "starts (cheap Gemini text call; see --ai-min-confidence). On automatically "
@@ -89,6 +92,7 @@ def _job_from_args(args: argparse.Namespace) -> pipeline.Job:
         ai_min_confidence=args.ai_min_confidence,
         long_pauses=args.long_pauses,
         long_keep=args.long_keep,
+        engine=args.engine,
     )
     if not args.no_ai_review:
         job.apply_auto_ai_review()

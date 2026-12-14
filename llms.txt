@@ -14,7 +14,8 @@ Do these steps in order and skip any step that is already done. Tell the user wh
    - Agents that read `SKILL.md` skill folders (for example Codex in `~/.codex/skills/`, or a project `.agents/skills/` folder): copy the skill below into a folder named `clean-recording` in your skills directory, if it is not already there.
    - For cutting off-topic talk from lessons, there is a second skill, `kvm-lesson-edit`: the plugin includes it; otherwise copy the folder `plugin/skills/kvm-lesson-edit/` (`SKILL.md` and `scripts/keep.py`) the same way.
    - Any other agent: read the skill file below and follow it whenever the user asks to clean a recording.
-5. **Gemini API key (only for filler and repeat removal):** pause removal is free and local. For fillers and repeats, kvm reads `GEMINI_API_KEY` from the environment, a `.env` in the current folder, or `~/.config/kvm/.env`. Never ask the user to paste the key into the chat and never print it. Point them to https://aistudio.google.com/apikey and ask them to put the key in `~/.config/kvm/.env` as `GEMINI_API_KEY=...` themselves.
+5. **Local fallback:** when Gemini's daily free quota is used up, add `--engine whisper` to a filler or repeat run. It transcribes on this PC, needs no key, and first needs `pip install "kv-media[whisper]"`.
+6. **Gemini API key (only for filler and repeat removal):** pause removal is free and local. For fillers and repeats, kvm reads `GEMINI_API_KEY` from the environment, a `.env` in the current folder, or `~/.config/kvm/.env`. Never ask the user to paste the key into the chat and never print it. Point them to https://aistudio.google.com/apikey and ask them to put the key in `~/.config/kvm/.env` as `GEMINI_API_KEY=...` themselves.
 
 ## How to run kvm as an agent
 

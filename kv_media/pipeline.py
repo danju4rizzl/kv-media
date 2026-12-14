@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Callable
 
 from kv_media import cuts as cutlist
-from kv_media import (disfluency, edits, ffmpeg, keys, outdir, pauses, paths, refine, render, report, review,
-                      titles, transcribe, transcript_md)
+from kv_media import (disfluency, edits, ffmpeg, keys, local_whisper, outdir, pauses, paths, refine, render,
+                      report, review, titles, transcribe, transcript_md)
 
 
 LONG_PAUSE_MODES = ("cut", "shorten", "keep")
@@ -58,6 +58,7 @@ class Job:
     kept_cuts: set[tuple[float, float]] = field(default_factory=set)   # cuts the user chose to keep
     ai_review: bool = False               # AI reads the transcript and suggests cuts (cheap text model)
     ai_min_confidence: float = 0.8        # suggestions at/above this are pre-approved
+    engine: str = "gemini"                # "gemini" (default) or "whisper" (local, spec 009)
     ai_approved: set[tuple[float, float]] | None = None   # None = use ai_min_confidence
     edits: Path | None = None             # a _transcript.md with ~~struck~~ words to cut
 
@@ -150,10 +151,27 @@ def check_output(job: Job) -> None:
     outdir.check(paths.output_path(job.source, job.audio_only, job.fmt, job.output).parent)
 
 
+def engine_label(job: Job) -> str | None:
+    """Engine id for the transcript header and cache; None means the Gemini default."""
+    return local_whisper.engine_id() if job.engine == local_whisper.ENGINE else None
+
+
 def get_words(job: Job, info: ffmpeg.MediaInfo, ask_key: Callable[[], str | None] | None) -> list[transcribe.Word]:
+    from kv_media import ui
+    if job.engine == local_whisper.ENGINE:
+        cached = transcribe.load_cached(info, local_whisper.engine_id())
+        if cached is not None:
+            ui.info(ui.dim(f"Using saved transcript ({len(cached)} words) - no Whisper run needed."))
+            return cached
+        ui.info(ui.dim(f"Transcribing on this PC with Whisper ({local_whisper.model_name()}). Slower than Gemini."))
+        try:
+            words = local_whisper.transcribe_file(info, progress=ui.progress)
+        except transcribe.TranscribeError as exc:
+            raise JobError(str(exc)) from exc
+        transcribe.save_cached(info, words, local_whisper.engine_id())
+        return words
     cached = transcribe.load_cached(info)
     if cached is not None:
-        from kv_media import ui
         ui.info(ui.dim(f"Using saved transcript ({len(cached)} words) - no Gemini call needed."))
         return cached
     key = keys.find_key() or (ask_key() if ask_key else None)
@@ -280,7 +298,7 @@ def write_transcript(job: Job, ask_key: Callable[[], str | None] | None = None) 
     words = get_words(job, info, ask_key)
     if not words:
         raise JobError("The transcript is empty.")
-    return transcript_md.write(words, job.source, info.duration, target)
+    return transcript_md.write(words, job.source, info.duration, target, engine_label(job))
 
 
 def suggest_titles(plan: Plan, ask_key: Callable[[], str | None] | None = None,
@@ -344,6 +362,7 @@ def execute(plan: Plan, on_progress: Callable[[float], None] | None = None) -> N
     if plan.cuts:
         plan.report_path.write_text(report.build_report(plan), encoding="utf-8")
     if plan.words:
-        transcript_md.write(plan.words, plan.job.source, plan.original_duration, plan.transcript_path)
+        transcript_md.write(plan.words, plan.job.source, plan.original_duration, plan.transcript_path,
+                            engine_label(plan.job))
     if plan.title and plan.seo:
         plan.seo_path.write_text(titles.build_seo_text(plan.seo, plan.title), encoding="utf-8")

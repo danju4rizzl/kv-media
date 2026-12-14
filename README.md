@@ -47,6 +47,20 @@ a `.env` in the current folder, or a `.env` in this project folder. Transcripts 
 so re-running, changing options, renaming or moving the file never pays for Gemini twice. On WSL
 the Windows kvm cache is shared too, so a file opened from both sides is transcribed once.
 
+## Local transcription (fallback, no Gemini quota)
+
+Gemini's free tier allows about 25 transcriptions a day, so a long lesson can stop halfway. kvm can
+transcribe on your own PC instead, with Whisper (CPU, no key, no daily limit):
+
+```
+pip install "kv-media[whisper]"        # once; downloads the model (about 500 MB) on first use
+kvm talk.mp4 --fillers --engine whisper
+```
+
+It is slower than Gemini and may drop some filler sounds, so check the cut list. Transcripts are
+saved per engine, so a Whisper transcript is never mixed with a Gemini one. `KVM_WHISPER_MODEL`
+chooses another Whisper size (default `small`). Spec: `spec/009-local-whisper.md`.
+
 ## Make a long lesson concise
 
 Pauses and fillers are only part of it. The `kvm-lesson-edit` skill (in the plugin below) has Claude
@@ -167,6 +181,7 @@ kvm talk.mp4 --pauses --silence-threshold -45 --min-pause 1.0 --keep 0.3
 | `--fillers` | | Remove filler words from the filler list (Gemini) |
 | `--repeats` | | Remove repeated words/phrases and restarted sentences (Gemini) |
 | `--all` | | `--pauses --fillers --repeats` |
+| `--engine` | | `gemini` (default) or `whisper`: transcribe on this PC with no quota (install `kv-media[whisper]`) |
 | `--ai-review` | | AI suggests cuts (missed fillers, nonsense words, stumbles, false starts); cuts those >= `--ai-min-confidence`. On automatically with `--fillers` / `--repeats` / `--all` |
 | `--edits [MD]` | | Cut the words you struck out (`~~ ~~`) in the transcript; finds it in `kvm_output/` without a path |
 | `--no-ai-review` | | Do not add the AI review automatically to `--fillers` / `--repeats` / `--all` (or `KVM_AI_REVIEW=off`) |
