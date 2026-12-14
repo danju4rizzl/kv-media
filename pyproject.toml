@@ -13,6 +13,7 @@ dependencies = ["google-genai>=3.0"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+whisper = ["faster-whisper>=1.2"]     # local transcription with --engine whisper (spec 009)
 
 [project.scripts]
 kvm = "kv_media.cli:main"

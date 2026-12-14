@@ -34,3 +34,9 @@
 
 - **Problem:** When an AI title and SEO pack were generated, all companion files (video export, transcript, cuts report, and SEO pack) were placed flat in `kvm_output/`, making it difficult to locate and organize files belonging to specific runs.
 - **Solution:** Implemented `unique_pack_dir` in `titles.py` and updated `pipeline.apply_title` so that when a pack is generated, all corresponding output files are contained within their own subdirectory named after the slug (e.g. `kvm_output/terminal-basics-for-ai-master-commands/`). Also updated `edits.find_edited` to search subdirectories for struck transcripts and added comprehensive unit and integration tests.
+
+## [2026-12-14] Local Whisper engine (spec 009, fallback to Gemini)
+
+- **Problem:** Gemini's free tier allows 25 transcriptions a day. A 21-minute lesson needs 8 requests, and the last part failed with a daily-quota error, leaving the transcript incomplete.
+- **Solution:** Added `--engine whisper` (`kv_media/local_whisper.py`, faster-whisper on the CPU, optional extra `kv-media[whisper]`). It produces the same word records as Gemini. The transcript cache is keyed by engine and model, so transcripts are never mixed. The Gemini failure message now points to the fallback. Tests use a fake model (13 new tests); the full suite passes.
+- **Decision:** No silent switch between engines. The user chooses per run.
